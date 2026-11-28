@@ -475,11 +475,14 @@ def set_runtime_dtype(module: nn.Module, dtype: torch.dtype) -> None:
 #
 # We patch __class__ in-place after loading so the instances keep their
 # parameters/state but gain the comfy_cast_weights attribute and a forward
-# that calls cast_bias_weight / uncast_bias_weight.
+# that calls cast_bias_weight / uncast_bias_weight. These wrappers are not
+# members of a fused linear group, but dynamic cast and prefetch read its
+# marker on all castable layers.
 # ---------------------------------------------------------------------------
 
 class _ComfyLinear(nn.Linear):
     comfy_cast_weights = True
+    _combined_linear = None
     weight_function = []
     bias_function = []
 
@@ -495,6 +498,7 @@ class _ComfyLinear(nn.Linear):
 
 class _ComfyEmbedding(nn.Embedding):
     comfy_cast_weights = True
+    _combined_linear = None
     weight_function = []
     bias_function = []
     bias = None
@@ -523,6 +527,7 @@ class _ComfyEmbedding(nn.Embedding):
 
 class _ComfyLayerNorm(nn.LayerNorm):
     comfy_cast_weights = True
+    _combined_linear = None
     weight_function = []
     bias_function = []
 
@@ -555,6 +560,7 @@ class _ComfyLayerNorm(nn.LayerNorm):
 
 class _ComfyConv1d(nn.Conv1d):
     comfy_cast_weights = True
+    _combined_linear = None
     weight_function = []
     bias_function = []
 
@@ -574,6 +580,7 @@ class _ComfyConv1d(nn.Conv1d):
 
 class _ComfyConvTranspose1d(nn.ConvTranspose1d):
     comfy_cast_weights = True
+    _combined_linear = None
     weight_function = []
     bias_function = []
 
