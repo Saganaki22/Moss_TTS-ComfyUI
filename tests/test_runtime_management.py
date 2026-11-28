@@ -357,6 +357,10 @@ def test_native_conversion_adds_comfy_cast_modules():
     assert getattr(model.deconv, "comfy_cast_weights", False) is True
     assert not getattr(model.weight_norm_conv, "comfy_cast_weights", False)
 
+    # ComfyUI's dynamic cast and prefetch paths read this directly.
+    for module in (model.linear, model.embedding, model.norm, model.conv, model.deconv):
+        assert module._combined_linear is None
+
 
 def test_comfy_embedding_cast_uses_weight_dtype_for_integer_ids(monkeypatch):
     package = _load_test_package()
